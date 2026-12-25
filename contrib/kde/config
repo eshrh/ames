@@ -15,7 +15,10 @@ take_screenshot_region() {
     local -r geom="$1"
     local -r path="$2"
     # take full screenshot because spectacle doesn't support taking region via cli and crop it
-    spectacle -nbo /proc/self/fd/1 | ffmpeg -loglevel error -i - -vf crop="$geom" -update true -vframes 1 -y "$path"
+    local -r full="$(mktemp /tmp/ames-full.XXXXXX.png)"
+    spectacle -nbo "$full"
+    ffmpeg -nostdin -loglevel error -i "$full" -vf crop="$geom" -update true -vframes 1 -y "$path"
+    rm -f "$full"
 }
 
 take_screenshot_window() {
